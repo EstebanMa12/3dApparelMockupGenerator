@@ -72,9 +72,19 @@ pnpm dlx shadcn@latest add button
 
 ## WebGL editor & SSR
 
-The mockup workspace depends on `@react-three/fiber` **without** SSR. The TanStack Router match for `/` declares `ssr: false`, so `@react-three/fiber` executes only inside the hydrated client bundle wrapped by Router’s `<ClientOnly />` suspense gate. Extend this strategy for any route that constructs `THREE.WebGLRenderer` instances.
+The mockup workspace lives at **`/editor`** and depends on `@react-three/fiber` **without** SSR. The TanStack Router match for `/editor` declares `ssr: false`, so `@react-three/fiber` executes only inside the hydrated client bundle wrapped by Router’s `<ClientOnly />` suspense gate. Extend this strategy for any route that constructs `THREE.WebGLRenderer` instances.
+
+The marketing **`/`** route is static and does not load the WebGL bundle.
 
 Consult [`mockupGeneratorPRD.md`](mockupGeneratorPRD.md) §§7.4 + 17 for the formal contract describing `CanvasTexture` composition, Annex limits, export semantics, and the roadmap carve-outs.
+
+## Curated garment GLB (MVP)
+
+- **`public/models/shirt-v1.glb`** — prenda provisional + plano `PrintSurface` (UV alineado al lienzo 2D).
+- Regenerar tras cambios de geometría: `pnpm run build:shirt-glb`
+- Contrato UV y reemplazo del asset: [`public/models/README.md`](public/models/README.md)
+
+Design reference y flujo de sincronización con Stitch: [`docs/stitch-sync.md`](docs/stitch-sync.md).
 
 ## Routing
 

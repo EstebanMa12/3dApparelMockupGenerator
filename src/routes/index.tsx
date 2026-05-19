@@ -1,24 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import MockupEditorPage from '#/features/editor/MockupEditorPage'
+import { LandingPage } from '#/features/landing/LandingPage'
 
 export const Route = createFileRoute('/')({
-  ssr: false,
-  pendingComponent: EditorPending,
-  component: RouteComponent,
+  head: () => ({
+    links: [
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0',
+      },
+    ],
+  }),
+  component: LandingRoute,
 })
 
-function EditorPending() {
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-2 bg-neutral-950 text-neutral-200">
-      <p className="text-sm uppercase tracking-[0.3em] text-neutral-500">
-        inicializando
-      </p>
-      <p className="text-base text-neutral-300">Motor WebGL cargando…</p>
-    </div>
-  )
-}
-
-function RouteComponent() {
-  return <MockupEditorPage />
+function LandingRoute() {
+  return <LandingPage />
 }

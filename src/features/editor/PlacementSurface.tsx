@@ -1,11 +1,7 @@
 'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type PointerEvent as ReactPointerEvent,
-} from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 
 import {
   PRINT_MARGIN,
@@ -49,8 +45,12 @@ const BACKING_PX = 512
 
 /** Mini 2D print-plane editor mirrored to Annex §17 rules used by CanvasTexture. */
 
-export function PlacementSurface(props: { logo: HTMLImageElement | null }) {
-  const { logo } = props
+export function PlacementSurface(props: {
+  logo: HTMLImageElement | null
+  /** Oculta el resóm. u/v bajo el lienzo (p. ej. cuando el inspector derecho lo muestra). */
+  showReadout?: boolean
+}) {
+  const { logo, showReadout = true } = props
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragging = useRef(false)
 
@@ -83,7 +83,6 @@ export function PlacementSurface(props: { logo: HTMLImageElement | null }) {
     redrawHud()
     const unsub = useMockupEditorStore.subscribe((next, prev) => {
       if (
-        prev &&
         next.placement === prev.placement &&
         next.logoObjectUrl === prev.logoObjectUrl &&
         next.logoReadyTick === prev.logoReadyTick
@@ -105,17 +104,17 @@ export function PlacementSurface(props: { logo: HTMLImageElement | null }) {
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-sm font-medium text-neutral-100">
+        <p className="text-sm font-medium text-[var(--obs-on-surface)]">
           Lienzo de colocación 2D
         </p>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-[var(--obs-on-surface-variant)]">
           Arrastra dentro del margen discontinuo para situar el centro del logo
           en el área imprimible lógica.
         </p>
       </div>
       <canvas
         ref={canvasRef}
-        className="aspect-square w-full max-w-[360px] cursor-grab rounded-md border border-neutral-700 bg-neutral-950 touch-none active:cursor-grabbing"
+        className="aspect-square w-full max-w-[360px] cursor-grab rounded-md border border-[var(--obs-outline-variant)]/50 bg-[var(--obs-surface-lowest)] touch-none active:cursor-grabbing"
         onPointerDown={(ev) => {
           ev.currentTarget.setPointerCapture(ev.pointerId)
           dragging.current = true
@@ -139,25 +138,27 @@ export function PlacementSurface(props: { logo: HTMLImageElement | null }) {
           redrawHud()
         }}
       />
-      <dl className="grid grid-cols-2 gap-2 text-[11px] text-neutral-500">
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-neutral-400">
-            u / v centr.
-          </dt>
-          <dd>
-            {placement.u.toFixed(2)} · {placement.v.toFixed(2)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold uppercase tracking-wide text-neutral-400">
-            Escalado / θ
-          </dt>
-          <dd>
-            {placement.scale.toFixed(2)} ·{' '}
-            {(placement.rotation * (180 / Math.PI)).toFixed(0)}°
-          </dd>
-        </div>
-      </dl>
+      {showReadout ? (
+        <dl className="grid grid-cols-2 gap-2 text-[11px] text-[var(--obs-on-surface-variant)]">
+          <div>
+            <dt className="font-semibold uppercase tracking-wide text-[var(--obs-on-surface)]">
+              u / v centr.
+            </dt>
+            <dd>
+              {placement.u.toFixed(2)} · {placement.v.toFixed(2)}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold uppercase tracking-wide text-[var(--obs-on-surface)]">
+              Escalado / θ
+            </dt>
+            <dd>
+              {placement.scale.toFixed(2)} ·{' '}
+              {(placement.rotation * (180 / Math.PI)).toFixed(0)}°
+            </dd>
+          </div>
+        </dl>
+      ) : null}
     </div>
   )
 }

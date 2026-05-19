@@ -1,9 +1,16 @@
 'use client'
 
-import { OrbitControls, RoundedBox } from '@react-three/drei'
+import { Html, OrbitControls, useGLTF } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import type { MutableRefObject } from 'react'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react'
 import * as THREE from 'three'
 
 import { captureSquareScenePNG } from '#/features/export/captureSquareScenePNG'
@@ -15,30 +22,41 @@ import type { RuntimeApi } from '#/features/rendering/runtimeTypes'
 import { PREVIEW_TEXTURE_SIZE } from '#/features/rendering/runtimeTypes'
 import { useMockupEditorStore } from '#/store/mockupEditorStore'
 
-function ShirtMeshes({ texture }: { texture: THREE.CanvasTexture }) {
+/** Debe coincidir con `PrintSurface` en el GLB generado por `scripts/build-shirt-v1-glb.mjs`. */
+export const SHIRT_GLB_PRINT_SURFACE_NAME = 'PrintSurface'
+
+const SHIRT_GLB_URL = '/models/shirt-v1.glb'
+
+useGLTF.preload(SHIRT_GLB_URL)
+
+function GarmentLoading() {
   return (
-    <group rotation={[0, -Math.PI / 6, 0]}>
-      <RoundedBox args={[1.65, 2.05, 0.55]} radius={0.07} smoothness={4}>
-        <meshStandardMaterial
-          color="#374151"
-          roughness={0.78}
-          metalness={0.05}
-        />
-      </RoundedBox>
-      <mesh castShadow={false} position={[0, 0.06, 0.281]}>
-        <planeGeometry args={[1.08, 1.32]} />
-        <meshStandardMaterial
-          roughness={0.45}
-          metalness={0.02}
-          map={texture}
-          polygonOffset
-          polygonOffsetFactor={-1}
-          polygonOffsetUnits={1}
-          depthWrite
-        />
-      </mesh>
-    </group>
+    <Html center>
+      <p className="rounded-md border border-neutral-600 bg-neutral-950/90 px-3 py-2 text-xs text-neutral-300">
+        Cargando modelo…
+      </p>
+    </Html>
   )
+}
+
+function ShirtModel({ texture }: { texture: THREE.CanvasTexture }) {
+  const { scene } = useGLTF(SHIRT_GLB_URL) as { scene: THREE.Group }
+
+  const root = useMemo(() => scene.clone(true), [scene])
+
+  useLayoutEffect(() => {
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return
+      if (obj.name !== SHIRT_GLB_PRINT_SURFACE_NAME) return
+      const mat = obj.material
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        mat.map = texture
+        mat.needsUpdate = true
+      }
+    })
+  }, [root, texture])
+
+  return <primitive object={root} />
 }
 
 function RuntimeBinding(props: {
@@ -91,7 +109,6 @@ function RuntimeBinding(props: {
   useEffect(() => {
     schedulePreviewRedraw()
     const unsub = useMockupEditorStore.subscribe((next, prev) => {
-      if (!prev) return
       if (
         prev.placement === next.placement &&
         prev.logoObjectUrl === next.logoObjectUrl &&
@@ -165,7 +182,7 @@ export function ShirtPreviewCanvas(props: {
   }, [texture])
 
   return (
-    <div className="h-full min-h-[340px] w-full overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 md:min-h-[420px]">
+    <div className="h-full min-h-[340px] w-full overflow-hidden rounded-lg border border-[var(--obs-outline-variant)]/40 bg-[var(--obs-surface-lowest)] md:min-h-[420px]">
       <Canvas
         className="h-full min-h-[320px] w-full"
         camera={{
@@ -181,7 +198,7 @@ export function ShirtPreviewCanvas(props: {
           alpha: false,
         }}
       >
-        <color attach="background" args={[new THREE.Color('#09090b')]} />
+        <color attach="background" args={[new THREE.Color('#0e0e0e')]} />
         <ambientLight intensity={0.55} />
         <directionalLight position={[3.5, 5.8, 3.9]} intensity={1.05} />
 
@@ -191,7 +208,9 @@ export function ShirtPreviewCanvas(props: {
           logoRef={logoRef}
         />
 
-        <ShirtMeshes texture={texture} />
+        <Suspense fallback={<GarmentLoading />}>
+          <ShirtModel texture={texture} />
+        </Suspense>
 
         <OrbitPivot />
       </Canvas>

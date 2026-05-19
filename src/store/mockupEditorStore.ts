@@ -1,10 +1,8 @@
 import { create } from 'zustand'
 
 import { EXPORT_SIZE } from '#/features/export/captureSquareScenePNG'
-import {
-  PREVIEW_TEXTURE_SIZE,
-  type RuntimeApi,
-} from '#/features/rendering/runtimeTypes'
+import { PREVIEW_TEXTURE_SIZE } from '#/features/rendering/runtimeTypes'
+import type { RuntimeApi } from '#/features/rendering/runtimeTypes'
 
 /** Normalized centroid inside printable square (excluding margin). */
 export type Placement = {

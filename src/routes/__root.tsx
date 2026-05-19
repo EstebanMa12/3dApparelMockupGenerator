@@ -15,7 +15,12 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: '3D Mockup Generator — MVP',
+        title: '3D Apparel Mockup Generator',
+      },
+      {
+        name: 'description',
+        content:
+          'Mockups 3D de prenda en el navegador: logo PNG, colocación 2D y exportación 2048×2048.',
       },
     ],
     links: [
@@ -30,7 +35,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html className="dark" lang="es">
       <head>
         <HeadContent />
       </head>
